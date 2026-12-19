@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Vergleich: Leapmotor C10 REEV vs. Jaecoo 7 PHEV (iPhone 16 Pro)</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #14b8a6;      /* Leapmotor Teal */
+      --accent-soft: rgba(20, 184, 166, 0.14);
+      --jaecoo: #38bdf8;      /* Jaecoo Sky Blue */
+      --jaecoo-soft: rgba(56, 189, 248, 0.14);
+      --winner: #22c55e;
+      --input-bg: #0f172a;
+    }
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      min-width: 0;
+    }
+    html {
+      -webkit-text-size-adjust: 100%;
+      overflow-x: clip;
+      max-width: 100%;
+    }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      overflow-x: clip;
+      max-width: 100%;
+      padding:
+        max(14px, env(safe-area-inset-top))
+        max(12px, env(safe-area-inset-right))
+        calc(32px + env(safe-area-inset-bottom))
+        max(12px, env(safe-area-inset-left));
+    }
+    .container {
+      width: 100%;
+      max-width: 1280px;
+      margin: 0 auto;
+    }
+    header {
+      margin-bottom: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      border-bottom: 1px solid var(--card-border);
+      padding-bottom: 12px;
+    }
+    @media (min-width: 760px) {
+      header {
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: center;
+      }
+    }
+    header h1 {
+      margin: 0;
+      font-size: clamp(1.12rem, 4.4vw, 1.55rem);
+      letter-spacing: -0.02em;
+      line-height: 1.22;
+      overflow-wrap: anywhere;
+    }
+    header p {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 0.84rem;
+    }
+    .btn {
+      background: var(--accent);
+      color: #042f2e;
+      border: none;
+      padding: 10px 14px;
+      min-height: 42px;
+      border-radius: 10px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.86rem;
+      white-space: nowrap;
+      width: 100%;
+    }
+    @media (min-width: 760px) {
+      .btn { width: auto; }
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 14px;
+      width: 100%;
+    }
+    @media (min-width: 961px) {
+      .grid { grid-template-columns: 360px minmax(0, 1fr); gap: 18px; }
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 14px;
+      width: 100%;
+    }
+    @media (min-width: 700px) {
+      .card { padding: 18px; }
+    }
+    .card h2 {
+      margin: 0 0 10px;
+      font-size: 1rem;
+      color: var(--text);
+    }
+
+    .section-title {
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      font-weight: 700;
+      margin: 14px 0 8px;
+      padding-bottom: 4px;
+      border-bottom: 1px solid var(--card-border);
+    }
+    .section-title.leap { color: #5eead4; }
+    .section-title.jaecoo { color: #7dd3fc; }
+
+    .field { margin-bottom: 12px; }
+    .field label {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 6px;
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+    .field label span.val {
+      color: var(--text);
+      font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .field-hint {
+      font-size: 0.74rem;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+    input[type="number"], input[type="range"] {
+      width: 100%;
+      max-width: 100%;
+      display: block;
+    }
+    input[type="number"] {
+      background: var(--input-bg);
+      border: 1px solid var(--card-border);
+      color: var(--text);
+      padding: 9px 11px;
+      min-height: 42px;
+      border-radius: 10px;
+      font-size: 16px;
+    }
+    input[type="range"] {
+      accent-color: var(--accent);
+      margin-top: 6px;
+      height: 28px;
+    }
+    input[type="range"].jaecoo-range { accent-color: var(--jaecoo); }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      min-height: 44px;
+      background: var(--input-bg);
+      border-radius: 10px;
+      border: 1px solid var(--card-border);
+      margin-bottom: 10px;
+    }
+    .toggle-row.jaecoo-toggle {
+      border-color: rgba(56, 189, 248, 0.45);
+      background: rgba(56, 189, 248, 0.08);
+    }
+    .toggle-row input[type="checkbox"] {
+      width: 22px;
+      height: 22px;
+      flex-shrink: 0;
+    }
+
+    details.params-drawer > summary.params-summary {
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 0.98rem;
+      min-height: 40px;
+    }
+    details.params-drawer > summary.params-summary::-webkit-details-marker { display: none; }
+    .params-body { margin-top: 10px; }
+    @media (min-width: 961px) {
+      details.params-drawer > summary.params-summary { pointer-events: none; }
+      details.params-drawer > summary.params-summary .chevron { display: none; }
+    }
+
+    .banner {
+      background: rgba(34, 197, 94, 0.12);
+      border: 1px solid rgba(34, 197, 94, 0.4);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    @media (min-width: 640px) {
+      .banner {
+        flex-direction: row;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+      }
+    }
+    .banner strong { color: #86efac; font-size: 0.96rem; }
+
+    /* Stacked full-width cards on iPhone 16 Pro (393px) so nothing clips */
+    .compare-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 12px;
+      margin-bottom: 14px;
+      width: 100%;
+    }
+    @media (min-width: 700px) {
+      .compare-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+      }
+    }
+    .car-card {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 14px;
+      width: 100%;
+    }
+    .car-card.leap { border-top: 4px solid var(--accent); }
+    .car-card.jaecoo { border-top: 4px solid var(--jaecoo); }
+    .car-card h3 {
+      margin: 0 0 8px;
+      font-size: 0.98rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .badge {
+      font-size: 0.7rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 700;
+      background: rgba(34, 197, 94, 0.2);
+      color: #86efac;
+      display: none;
+      white-space: nowrap;
+    }
+    .badge.show { display: inline-block; }
+    .metric-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      padding: 7px 0;
+      border-bottom: 1px solid rgba(51, 65, 85, 0.6);
+      font-size: 0.85rem;
+    }
+    .metric-row:last-child { border-bottom: none; }
+    .metric-row .lbl { color: var(--muted); }
+    .metric-row .num { font-weight: 600; text-align: right; white-space: nowrap; }
+    .metric-row.total {
+      margin-top: 4px;
+      padding-top: 9px;
+      border-top: 1px solid var(--card-border);
+      font-size: 0.98rem;
+    }
+    .metric-row.total .num.leap { color: #5eead4; }
+    .metric-row.total .num.jaecoo { color: #7dd3fc; }
+
+    .chart-wrap {
+      height: 240px;
+      position: relative;
+      width: 100%;
+    }
+    @media (min-width: 700px) { .chart-wrap { height: 310px; } }
+
+    details.schedule-box {
+      margin-top: 14px;
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      width: 100%;
+    }
+    details.schedule-box > summary {
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.94rem;
+      min-height: 40px;
+      display: flex;
+      align-items: center;
+    }
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      padding-bottom: 2px;
+    }
+    .tab-btn {
+      flex: 0 0 auto;
+      background: var(--input-bg);
+      color: var(--muted);
+      border: 1px solid var(--card-border);
+      padding: 8px 12px;
+      min-height: 36px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.82rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .tab-btn.active {
+      background: var(--accent-soft);
+      color: #5eead4;
+      border-color: var(--accent);
+    }
+    .tab-btn.active.jaecoo {
+      background: var(--jaecoo-soft);
+      color: #7dd3fc;
+      border-color: var(--jaecoo);
+    }
+    .table-scroll {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      width: 100%;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+      font-size: 0.78rem;
+    }
+    th, td {
+      padding: 7px 6px;
+      border-bottom: 1px solid var(--card-border);
+      text-align: right;
+      white-space: nowrap;
+    }
+    th:first-child, td:first-child { text-align: center; }
+    th {
+      color: var(--muted);
+      font-weight: 600;
+      background: rgba(15, 23, 42, 0.5);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Leapmotor C10 REEV vs. Jaecoo 7 PHEV</h1>
+        <p>Finanzierungs- &amp; Barzahlungs-Vergleich · iPhone 16 Pro</p>
+      </div>
+      <button class="btn" id="exportCsvBtn">Vergleich als CSV exportieren</button>
+    </header>
+
+    <div class="grid">
+      <!-- Eingaben (auf iPhone einklappbar) -->
+      <details class="card params-drawer" id="paramsDrawer">
+        <summary class="params-summary">
+          <span>Parameter anpassen</span>
+          <span class="chevron" id="paramsChevron">▾</span>
+        </summary>
+        <div class="params-body">
+          <div class="section-title" style="margin-top:4px; color:var(--text);">Gemeinsame Einstellungen</div>
+          <div class="field">
+            <label for="downPaymentNum">Anzahlung Leapmotor (€) <span class="val" id="dpLabel">0,00 €</span></label>
+            <input type="number" id="downPaymentNum" min="0" max="39329.70" step="100" value="0" inputmode="decimal" />
+            <input type="range" id="downPaymentRange" min="0" max="39329.70" step="100" value="0" />
+          </div>
+
+          <div class="field">
+            <label for="monthlyPaymentNum">Monatl. Rate Leapmotor (€) <span class="val" id="mpLabel">655,50 €</span></label>
+            <input type="number" id="monthlyPaymentNum" min="50" max="39329.70" step="10" value="655.50" inputmode="decimal" />
+            <div class="field-hint">Passt die Anzahlung bei fester Laufzeit an.</div>
+          </div>
+
+          <div class="field">
+            <label for="monthsRange">Laufzeit (Monate) <span class="val" id="monthsLabel">60 Monate</span></label>
+            <input type="range" id="monthsRange" min="12" max="60" step="1" value="60" />
+          </div>
+
+          <div class="field">
+            <label for="rateNum">Anlagezins p.a. (%) <span class="val" id="rateLabel">3,00 %</span></label>
+            <input type="number" id="rateNum" min="0" max="10" step="0.1" value="3.0" inputmode="decimal" />
+            <input type="range" id="rateRange" min="0" max="10" step="0.1" value="3.0" />
+          </div>
+
+          <div class="toggle-row">
+            <label for="taxToggle" style="font-size:0.86rem; cursor:pointer;">Abgeltungssteuer (26,375 %)</label>
+            <input type="checkbox" id="taxToggle" checked style="accent-color:var(--accent); cursor:pointer;" />
+          </div>
+
+          <div class="field" id="allowanceWrap">
+            <label for="allowanceNum">Sparer-Pauschbetrag (€/Jahr)</label>
+            <input type="number" id="allowanceNum" min="0" max="2000" step="50" value="0" inputmode="numeric" />
+          </div>
+
+          <div class="section-title leap">Leapmotor C10 Design REEV (MY27)</div>
+          <div class="field">
+            <label for="leapPrice">Kaufpreis (€)</label>
+            <input type="number" id="leapPrice" step="0.01" value="39329.70" inputmode="decimal" />
+          </div>
+          <div class="field">
+            <label for="leapTransfer">Überführungskosten (€)</label>
+            <input type="number" id="leapTransfer" step="10" value="1290.00" inputmode="decimal" />
+          </div>
+          <div class="field">
+            <label for="leapLoanRate">Finanzierungszins p.a. (%)</label>
+            <input type="number" id="leapLoanRate" step="0.01" value="0.00" inputmode="decimal" />
+          </div>
+
+          <div class="section-title jaecoo">Jaecoo 7 1.5 TGDI PHEV Exclusive</div>
+          <div class="toggle-row jaecoo-toggle">
+            <label for="jaecooCashToggle" style="font-size:0.86rem; cursor:pointer; color:#e0f2fe;"><strong>Barzahlung</strong> (Rate = 0,00 €)</label>
+            <input type="checkbox" id="jaecooCashToggle" checked style="accent-color:var(--jaecoo); cursor:pointer;" />
+          </div>
+          <div class="field">
+            <label for="jaecooPrice">Kaufpreis (€)</label>
+            <input type="number" id="jaecooPrice" step="0.01" value="38990.00" inputmode="decimal" />
+          </div>
+          <div class="field">
+            <label for="jaecooTransfer">Überführungskosten (€)</label>
+            <input type="number" id="jaecooTransfer" step="10" value="0.00" inputmode="decimal" />
+            <div class="field-hint">Falls im Angebot enthalten, bitte hier ergänzen.</div>
+          </div>
+          <div id="jaecooLoanWrap">
+            <div class="field">
+              <label for="jaecooLoanRate">Finanzierungszins p.a. (%) <span class="val" id="jaecooLoanLabel">0,00 %</span></label>
+              <input type="number" id="jaecooLoanRate" min="0" max="12" step="0.1" value="0.00" inputmode="decimal" />
+              <input type="range" id="jaecooLoanRange" class="jaecoo-range" min="0" max="12" step="0.1" value="0.00" />
+            </div>
+          </div>
+        </div>
+      </details>
+
+      <!-- Rechte Seite: Vergleich & Chart -->
+      <div>
+        <div class="banner" id="winnerBanner">
+          <strong id="winnerText">Berechne Vorteil …</strong>
+          <span id="winnerSub" style="color:var(--muted); font-size:0.82rem;"></span>
+        </div>
+
+        <div class="compare-grid">
+          <div class="car-card leap">
+            <h3>Leapmotor C10 REEV <span class="badge" id="badgeLeap">Günstiger</span></h3>
+            <div class="metric-row"><span class="lbl">Kaufpreis + Überführung</span><span class="num" id="leapTotal">40.619,70 €</span></div>
+            <div class="metric-row"><span class="lbl">Finanzierungsbetrag</span><span class="num" id="leapFinanced">39.329,70 €</span></div>
+            <div class="metric-row"><span class="lbl">Monatliche Rate</span><span class="num" id="leapMonthly">655,50 €</span></div>
+            <div class="metric-row"><span class="lbl">Finanzierungskosten</span><span class="num" id="leapLoanCost">0,00 €</span></div>
+            <div class="metric-row"><span class="lbl">Netto-Zinsgewinn</span><span class="num" id="leapProfit" style="color:#5eead4;">0,00 €</span></div>
+            <div class="metric-row total"><span class="lbl">Effektiver Kaufpreis</span><span class="num leap" id="leapEffective">40.619,70 €</span></div>
+          </div>
+
+          <div class="car-card jaecoo">
+            <h3>Jaecoo 7 PHEV Exclusive <span class="badge" id="badgeJaecoo">Günstiger</span></h3>
+            <div class="metric-row"><span class="lbl">Kaufpreis + Überführung</span><span class="num" id="jaecooTotal">38.990,00 €</span></div>
+            <div class="metric-row"><span class="lbl">Finanzierungsbetrag</span><span class="num" id="jaecooFinanced">0,00 €</span></div>
+            <div class="metric-row"><span class="lbl">Monatliche Rate</span><span class="num" id="jaecooMonthly">0,00 €</span></div>
+            <div class="metric-row"><span class="lbl">Finanzierungskosten</span><span class="num" id="jaecooLoanCost">0,00 €</span></div>
+            <div class="metric-row"><span class="lbl">Netto-Zinsgewinn</span><span class="num" id="jaecooProfit" style="color:#7dd3fc;">0,00 €</span></div>
+            <div class="metric-row total"><span class="lbl">Effektiver Kaufpreis</span><span class="num jaecoo" id="jaecooEffective">38.990,00 €</span></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Entwicklung: Anlageguthaben</h2>
+          <div class="chart-wrap">
+            <canvas id="compareChart"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <details class="schedule-box">
+      <summary>Monatliche Tilgungs- &amp; Zinstabelle anzeigen</summary>
+      <div class="tabs">
+        <button class="tab-btn active" id="tabLeap">Leapmotor C10 REEV</button>
+        <button class="tab-btn jaecoo" id="tabJaecoo">Jaecoo 7 PHEV</button>
+      </div>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Monat</th>
+              <th>Start</th>
+              <th>Zins</th>
+              <th>Steuer</th>
+              <th>Rate</th>
+              <th>Ende</th>
+              <th>Restschuld</th>
+            </tr>
+          </thead>
+          <tbody id="scheduleBody"></tbody>
+        </table>
+      </div>
+    </details>
+  </div>
+
+  <script>
+    const TAX_RATE = 0.26375;
+
+    const paramsDrawer = document.getElementById('paramsDrawer');
+    const paramsChevron = document.getElementById('paramsChevron');
+    function syncDrawerState() {
+      if (window.innerWidth >= 961) {
+        paramsDrawer.open = true;
+      }
+      paramsChevron.textContent = paramsDrawer.open ? '▴' : '▾';
+    }
+    syncDrawerState();
+    window.addEventListener('resize', syncDrawerState);
+    paramsDrawer.addEventListener('toggle', () => {
+      paramsChevron.textContent = paramsDrawer.open ? '▴' : '▾';
+    });
+
+    const dpNum = document.getElementById('downPaymentNum');
+    const dpRange = document.getElementById('downPaymentRange');
+    const dpLabel = document.getElementById('dpLabel');
+    const mpNum = document.getElementById('monthlyPaymentNum');
+    const mpLabel = document.getElementById('mpLabel');
+    const monthsRange = document.getElementById('monthsRange');
+    const monthsLabel = document.getElementById('monthsLabel');
+    const rateNum = document.getElementById('rateNum');
+    const rateRange = document.getElementById('rateRange');
+    const rateLabel = document.getElementById('rateLabel');
+    const taxToggle = document.getElementById('taxToggle');
+    const allowanceNum = document.getElementById('allowanceNum');
+    const allowanceWrap = document.getElementById('allowanceWrap');
+
+    const leapPriceEl = document.getElementById('leapPrice');
+    const leapTransferEl = document.getElementById('leapTransfer');
+    const leapLoanRateEl = document.getElementById('leapLoanRate');
+
+    const jaecooCashToggle = document.getElementById('jaecooCashToggle');
+    const jaecooLoanWrap = document.getElementById('jaecooLoanWrap');
+    const jaecooPriceEl = document.getElementById('jaecooPrice');
+    const jaecooTransferEl = document.getElementById('jaecooTransfer');
+    const jaecooLoanRateEl = document.getElementById('jaecooLoanRate');
+    const jaecooLoanRange = document.getElementById('jaecooLoanRange');
+    const jaecooLoanLabel = document.getElementById('jaecooLoanLabel');
+
+    const fmtEUR = (v) => v.toLocaleString('de-DE', { style: 'currency', currency: 'EUR' });
+
+    let chartInstance = null;
+    let activeTab = 'leap';
+    let lastLeap = null;
+    let lastJaecoo = null;
+
+    function calcMonthlyPayment(principal, months, annualLoanRate) {
+      if (months <= 0) return 0;
+      const r = annualLoanRate / 12;
+      if (r <= 0) return principal / months;
+      return principal * (r * Math.pow(1 + r, months)) / (Math.pow(1 + r, months) - 1);
+    }
+
+    function simulateCar(price, transfer, dp, months, annualInvestRate, useTax, annualAllowance, annualLoanRate, isCash = false) {
+      const total = price + transfer;
+      if (isCash) {
+        const rows = [];
+        const balData = [0];
+        for (let m = 1; m <= months; m++) {
+          rows.push({ m, startBal: 0, grossInterest: 0, tax: 0, payment: 0, endBal: 0, debt: 0 });
+          balData.push(0);
+        }
+        return { total, financed: 0, payment: 0, loanCost: 0, netProfit: 0, effectiveCost: total, rows, balData };
+      }
+
+      const financed = Math.max(0, price - dp);
+      const payment = calcMonthlyPayment(financed, months, annualLoanRate);
+      const loanCost = Math.max(0, payment * months - financed);
+
+      const monthlyInvestRate = annualInvestRate / 12;
+      const monthlyAllowance = annualAllowance / 12;
+      const monthlyLoanRate = annualLoanRate / 12;
+
+      let balance = financed;
+      let debt = financed;
+      const rows = [];
+      const balData = [balance];
+
+      for (let m = 1; m <= months; m++) {
+        const startBal = balance;
+        const grossInterest = startBal * monthlyInvestRate;
+        const tax = useTax ? Math.max(0, grossInterest - monthlyAllowance) * TAX_RATE : 0;
+        const endBal = startBal + grossInterest - tax - payment;
+
+        const loanInterestThisMonth = debt * monthlyLoanRate;
+        const principalPaid = payment - loanInterestThisMonth;
+        debt = Math.max(0, debt - principalPaid);
+
+        rows.push({ m, startBal, grossInterest, tax, payment, endBal, debt });
+        balData.push(Number(endBal.toFixed(2)));
+        balance = endBal;
+      }
+
+      const effectiveCost = total + loanCost - balance;
+      return { total, financed, payment, loanCost, netProfit: balance, effectiveCost, rows, balData };
+    }
+
+    function renderTable() {
+      const data = activeTab === 'leap' ? lastLeap : lastJaecoo;
+      if (!data) return;
+      const color = activeTab === 'leap' ? '#5eead4' : '#7dd3fc';
+      document.getElementById('scheduleBody').innerHTML = data.rows.map(r => `
+        <tr>
+          <td>${r.m}</td>
+          <td>${fmtEUR(r.startBal)}</td>
+          <td>${fmtEUR(r.grossInterest)}</td>
+          <td>${fmtEUR(r.tax)}</td>
+          <td>${fmtEUR(r.payment)}</td>
+          <td style="color:${color};font-weight:600;">${fmtEUR(r.endBal)}</td>
+          <td>${fmtEUR(r.debt)}</td>
+        </tr>
+      `).join('');
+    }
+
+    function calculate(updateMpInput = true) {
+      const leapPrice = Math.max(0, parseFloat(leapPriceEl.value) || 0);
+      const leapTransfer = Math.max(0, parseFloat(leapTransferEl.value) || 0);
+      const leapLoanRate = Math.max(0, parseFloat(leapLoanRateEl.value) || 0) / 100;
+
+      const jaecooIsCash = jaecooCashToggle.checked;
+      jaecooLoanWrap.style.opacity = jaecooIsCash ? '0.4' : '1';
+      jaecooLoanRateEl.disabled = jaecooIsCash;
+      jaecooLoanRange.disabled = jaecooIsCash;
+
+      const jaecooPrice = Math.max(0, parseFloat(jaecooPriceEl.value) || 0);
+      const jaecooTransfer = Math.max(0, parseFloat(jaecooTransferEl.value) || 0);
+      const jaecooLoanRate = Math.max(0, parseFloat(jaecooLoanRateEl.value) || 0) / 100;
+
+      const maxDp = leapPrice;
+      dpNum.max = maxDp.toFixed(2);
+      dpRange.max = maxDp.toFixed(2);
+
+      const dp = Math.min(maxDp, Math.max(0, parseFloat(dpNum.value) || 0));
+      const months = parseInt(monthsRange.value, 10) || 60;
+      const annualInvestRate = Math.max(0, parseFloat(rateNum.value) || 0) / 100;
+      const useTax = taxToggle.checked;
+      const annualAllowance = Math.max(0, parseFloat(allowanceNum.value) || 0);
+
+      lastLeap = simulateCar(leapPrice, leapTransfer, dp, months, annualInvestRate, useTax, annualAllowance, leapLoanRate, false);
+      lastJaecoo = simulateCar(jaecooPrice, jaecooTransfer, dp, months, annualInvestRate, useTax, annualAllowance, jaecooLoanRate, jaecooIsCash);
+
+      if (updateMpInput) {
+        mpNum.value = lastLeap.payment.toFixed(2);
+      }
+
+      dpLabel.textContent = fmtEUR(dp);
+      mpLabel.textContent = fmtEUR(lastLeap.payment);
+      monthsLabel.textContent = months + ' Mon.';
+      rateLabel.textContent = (annualInvestRate * 100).toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' %';
+      jaecooLoanLabel.textContent = jaecooIsCash ? '0,00 % (Bar)' : (jaecooLoanRate * 100).toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' %';
+      allowanceWrap.style.opacity = useTax ? '1' : '0.45';
+
+      document.getElementById('leapTotal').textContent = fmtEUR(lastLeap.total);
+      document.getElementById('leapFinanced').textContent = fmtEUR(lastLeap.financed);
+      document.getElementById('leapMonthly').textContent = fmtEUR(lastLeap.payment);
+      document.getElementById('leapLoanCost').textContent = fmtEUR(lastLeap.loanCost);
+      document.getElementById('leapProfit').textContent = fmtEUR(lastLeap.netProfit);
+      document.getElementById('leapEffective').textContent = fmtEUR(lastLeap.effectiveCost);
+
+      document.getElementById('jaecooTotal').textContent = fmtEUR(lastJaecoo.total);
+      document.getElementById('jaecooFinanced').textContent = fmtEUR(lastJaecoo.financed);
+      document.getElementById('jaecooMonthly').textContent = fmtEUR(lastJaecoo.payment);
+      document.getElementById('jaecooLoanCost').textContent = fmtEUR(lastJaecoo.loanCost);
+      document.getElementById('jaecooProfit').textContent = fmtEUR(lastJaecoo.netProfit);
+      document.getElementById('jaecooEffective').textContent = fmtEUR(lastJaecoo.effectiveCost);
+
+      const diff = lastJaecoo.effectiveCost - lastLeap.effectiveCost;
+      const badgeLeap = document.getElementById('badgeLeap');
+      const badgeJaecoo = document.getElementById('badgeJaecoo');
+      if (diff > 0.01) {
+        document.getElementById('winnerText').textContent = `Leapmotor C10 effektiv ${fmtEUR(diff)} günstiger`;
+        document.getElementById('winnerSub').textContent = jaecooIsCash
+          ? `vs. Barzahlung über ${months} Monate`
+          : `über ${months} Monate inkl. Zinsen`;
+        badgeLeap.classList.add('show');
+        badgeJaecoo.classList.remove('show');
+      } else if (diff < -0.01) {
+        document.getElementById('winnerText').textContent = `Jaecoo 7 PHEV effektiv ${fmtEUR(Math.abs(diff))} günstiger`;
+        document.getElementById('winnerSub').textContent = jaecooIsCash
+          ? `bei Barzahlung (Rate 0,00 €) über ${months} Monate`
+          : `über ${months} Monate inkl. Zinsen`;
+        badgeJaecoo.classList.add('show');
+        badgeLeap.classList.remove('show');
+      } else {
+        document.getElementById('winnerText').textContent = `Beide Fahrzeuge liegen effektiv gleich auf`;
+        document.getElementById('winnerSub').textContent = '';
+        badgeLeap.classList.remove('show');
+        badgeJaecoo.classList.remove('show');
+      }
+
+      renderTable();
+
+      const labels = ['Start'];
+      for (let m = 1; m <= months; m++) labels.push('M' + m);
+
+      const ctx = document.getElementById('compareChart').getContext('2d');
+      if (chartInstance) {
+        chartInstance.data.labels = labels;
+        chartInstance.data.datasets[0].data = lastLeap.balData;
+        chartInstance.data.datasets[1].data = lastJaecoo.balData;
+        chartInstance.update();
+      } else {
+        chartInstance = new Chart(ctx, {
+          type: 'line',
+          data: {
+            labels,
+            datasets: [
+              {
+                label: 'Leapmotor C10',
+                data: lastLeap.balData,
+                borderColor: '#14b8a6',
+                backgroundColor: 'rgba(20, 184, 166, 0.10)',
+                borderWidth: 2.5,
+                tension: 0.25,
+                fill: true
+              },
+              {
+                label: 'Jaecoo 7 PHEV',
+                data: lastJaecoo.balData,
+                borderColor: '#38bdf8',
+                backgroundColor: 'rgba(56, 189, 248, 0.08)',
+                borderWidth: 2.5,
+                borderDash: [5, 4],
+                tension: 0.25,
+                fill: false
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: 'index', intersect: false },
+            plugins: {
+              legend: { labels: { color: '#e2e8f0', boxWidth: 10, font: { size: 10 } } },
+              tooltip: {
+                callbacks: {
+                  label: (ctx) => ctx.dataset.label + ': ' + fmtEUR(ctx.parsed.y)
+                }
+              }
+            },
+            scales: {
+              x: { ticks: { color: '#94a3b8', font: { size: 9 }, maxTicksLimit: 7 }, grid: { color: 'rgba(148,163,184,0.1)' } },
+              y: {
+                ticks: {
+                  color: '#94a3b8',
+                  font: { size: 9 },
+                  maxTicksLimit: 6,
+                  callback: (v) => Math.round(v / 1000) + 'k €'
+                },
+                grid: { color: 'rgba(148,163,184,0.12)' }
+              }
+            }
+          }
+        });
+      }
+    }
+
+    dpNum.addEventListener('input', () => { dpRange.value = dpNum.value; calculate(true); });
+    dpRange.addEventListener('input', () => { dpNum.value = dpRange.value; calculate(true); });
+    mpNum.addEventListener('input', () => {
+      const leapPrice = Math.max(0, parseFloat(leapPriceEl.value) || 0);
+      const months = parseInt(monthsRange.value, 10) || 60;
+      const desiredMp = Math.max(0, parseFloat(mpNum.value) || 0);
+      const leapLoanRate = Math.max(0, parseFloat(leapLoanRateEl.value) || 0) / 100;
+      let newFinanced = desiredMp * months;
+      if (leapLoanRate > 0) {
+        const r = leapLoanRate / 12;
+        newFinanced = desiredMp * (Math.pow(1 + r, months) - 1) / (r * Math.pow(1 + r, months));
+      }
+      const newDp = Math.max(0, leapPrice - Math.min(leapPrice, newFinanced));
+      dpNum.value = newDp.toFixed(2);
+      dpRange.value = newDp.toFixed(2);
+      calculate(false);
+    });
+    monthsRange.addEventListener('input', () => calculate(true));
+    rateNum.addEventListener('input', () => { rateRange.value = rateNum.value; calculate(true); });
+    rateRange.addEventListener('input', () => { rateNum.value = rateRange.value; calculate(true); });
+    taxToggle.addEventListener('change', () => calculate(true));
+    allowanceNum.addEventListener('input', () => calculate(true));
+    jaecooCashToggle.addEventListener('change', () => calculate(true));
+
+    [leapPriceEl, leapTransferEl, leapLoanRateEl, jaecooPriceEl, jaecooTransferEl].forEach(el => {
+      el.addEventListener('input', () => calculate(true));
+    });
+    jaecooLoanRateEl.addEventListener('input', () => { jaecooLoanRange.value = jaecooLoanRateEl.value; calculate(true); });
+    jaecooLoanRange.addEventListener('input', () => { jaecooLoanRateEl.value = jaecooLoanRange.value; calculate(true); });
+
+    document.getElementById('tabLeap').addEventListener('click', () => {
+      activeTab = 'leap';
+      document.getElementById('tabLeap').classList.add('active');
+      document.getElementById('tabJaecoo').classList.remove('active');
+      renderTable();
+    });
+    document.getElementById('tabJaecoo').addEventListener('click', () => {
+      activeTab = 'jaecoo';
+      document.getElementById('tabJaecoo').classList.add('active');
+      document.getElementById('tabLeap').classList.remove('active');
+      renderTable();
+    });
+
+    document.getElementById('exportCsvBtn').addEventListener('click', () => {
+      const header = ['Monat', 'Leap_Endguthaben', 'Leap_Restschuld', 'Jaecoo_Endguthaben', 'Jaecoo_Restschuld'];
+      const lines = [header.join(';')];
+      for (let i = 0; i < lastLeap.rows.length; i++) {
+        const l = lastLeap.rows[i];
+        const j = lastJaecoo.rows[i];
+        lines.push([
+          l.m,
+          l.endBal.toFixed(2).replace('.', ','),
+          l.debt.toFixed(2).replace('.', ','),
+          j.endBal.toFixed(2).replace('.', ','),
+          j.debt.toFixed(2).replace('.', ',')
+        ].join(';'));
+      }
+      const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'vergleich_leapmotor_c10_vs_jaecoo_7.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    calculate(true);
+  </script>
+</body>
+</html>
