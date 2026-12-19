@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Gesamtvergleich: Leapmotor C10 REEV (MY27) vs. Jaecoo 7 PHEV Exclusive</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --leap: #14b8a6;
+      --leap-soft: rgba(20, 184, 166, 0.14);
+      --jaecoo: #38bdf8;
+      --jaecoo-soft: rgba(56, 189, 248, 0.14);
+      --win: #22c55e;
+      --tie: #eab308;
+      --tie-soft: rgba(234, 179, 8, 0.12);
+      --input-bg: #0f172a;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html { -webkit-text-size-adjust: 100%; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.48;
+      padding:
+        max(16px, env(safe-area-inset-top))
+        max(14px, env(safe-area-inset-right))
+        calc(36px + env(safe-area-inset-bottom))
+        max(14px, env(safe-area-inset-left));
+    }
+    .container { max-width: 1320px; margin: 0 auto; }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      border-bottom: 1px solid var(--card-border);
+      padding-bottom: 14px;
+      margin-bottom: 16px;
+    }
+    header h1 { margin: 0; font-size: clamp(1.22rem, 4.6vw, 1.6rem); letter-spacing: -0.02em; line-height: 1.25; }
+    header p { margin: 5px 0 0; color: var(--muted); font-size: 0.88rem; }
+
+    .btn {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--card-border);
+      padding: 9px 14px;
+      min-height: 40px;
+      border-radius: 10px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn:hover { border-color: var(--leap); }
+
+    /* KPI strip */
+    .summary-grid {
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      margin-bottom: 16px;
+      padding-bottom: 2px;
+    }
+    .summary-grid::-webkit-scrollbar { display: none; }
+    .kpi {
+      flex: 0 0 64%;
+      scroll-snap-align: start;
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 14px 16px;
+    }
+    @media (min-width: 700px) {
+      .summary-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        overflow: visible;
+      }
+      .kpi { flex: initial; }
+    }
+    .kpi .lbl { font-size: 0.74rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .kpi .val { font-size: 1.38rem; font-weight: 700; margin-top: 3px; }
+    .kpi .sub { font-size: 0.8rem; margin-top: 3px; color: var(--muted); }
+    .kpi.leap { border-top: 4px solid var(--leap); }
+    .kpi.leap .val { color: #5eead4; }
+    .kpi.jaecoo { border-top: 4px solid var(--jaecoo); }
+    .kpi.jaecoo .val { color: #7dd3fc; }
+    .kpi.win { border-top: 4px solid var(--win); }
+    .kpi.win .val { color: #86efac; }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .card h2 { margin: 0 0 12px; font-size: 1.02rem; }
+
+    .filters {
+      display: flex;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      gap: 8px;
+      margin-bottom: 14px;
+      padding-bottom: 2px;
+    }
+    .filters::-webkit-scrollbar { display: none; }
+    .chip {
+      flex: 0 0 auto;
+      background: var(--input-bg);
+      border: 1px solid var(--card-border);
+      color: var(--muted);
+      padding: 8px 13px;
+      min-height: 38px;
+      border-radius: 999px;
+      font-size: 0.83rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .chip.active { background: var(--leap-soft); color: #5eead4; border-color: var(--leap); }
+
+    /* Mobile Factor Cards (< 760px) */
+    .factor-cards { display: grid; gap: 10px; }
+    .cat-heading {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #cbd5e1;
+      padding: 8px 2px 2px;
+    }
+    .f-card {
+      background: var(--input-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 12px 13px;
+    }
+    .f-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 9px;
+    }
+    .f-title { font-weight: 700; font-size: 0.94rem; }
+    .f-cols {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .f-box {
+      background: rgba(30, 41, 59, 0.75);
+      border: 1px solid rgba(51, 65, 85, 0.8);
+      border-radius: 9px;
+      padding: 8px 10px;
+      font-size: 0.83rem;
+    }
+    .f-box .brand { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); margin-bottom: 2px; }
+    .f-box.win-leap { border-color: var(--leap); background: rgba(20, 184, 166, 0.14); color: #99f6e4; }
+    .f-box.win-jaecoo { border-color: var(--jaecoo); background: rgba(56, 189, 248, 0.14); color: #bae6fd; }
+    .f-reason { margin-top: 8px; font-size: 0.79rem; color: var(--muted); }
+
+    /* Desktop Table */
+    .table-wrap { display: none; overflow-x: auto; }
+    @media (min-width: 760px) {
+      .factor-cards { display: none; }
+      .table-wrap { display: block; }
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { padding: 11px 12px; border-bottom: 1px solid var(--card-border); text-align: left; vertical-align: top; }
+    th {
+      color: var(--muted);
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      background: rgba(15, 23, 42, 0.55);
+    }
+    tr.cat-row td {
+      background: rgba(15, 23, 42, 0.85);
+      color: #e2e8f0;
+      font-weight: 700;
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    td.win-leap {
+      background: rgba(20, 184, 166, 0.14);
+      color: #99f6e4;
+      font-weight: 600;
+      box-shadow: inset 3px 0 0 var(--leap);
+    }
+    td.win-jaecoo {
+      background: rgba(56, 189, 248, 0.14);
+      color: #bae6fd;
+      font-weight: 600;
+      box-shadow: inset 3px 0 0 var(--jaecoo);
+    }
+    .pill {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .pill.leap { background: var(--leap-soft); color: #5eead4; border: 1px solid rgba(20,184,166,0.45); }
+    .pill.jaecoo { background: var(--jaecoo-soft); color: #7dd3fc; border: 1px solid rgba(56,189,248,0.45); }
+    .pill.tie { background: var(--tie-soft); color: #fde047; border: 1px solid rgba(234,179,8,0.4); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Leapmotor C10 REEV (MY27) vs. Jaecoo 7 PHEV</h1>
+        <p>Faktoren-Vergleich · Maße, Infotainment, Antrieb &amp; Finanzen</p>
+      </div>
+      <button class="btn" id="exportCsvBtn">CSV-Export</button>
+    </header>
+
+    <section class="summary-grid">
+      <div class="kpi win">
+        <div class="lbl">Mehr Vorteile</div>
+        <div class="val" id="kpiWinner">–</div>
+        <div class="sub" id="kpiWinnerReason"></div>
+      </div>
+      <div class="kpi leap">
+        <div class="lbl">Vorteile Leapmotor</div>
+        <div class="val" id="kpiLeapCount">0</div>
+        <div class="sub">Design REEV (MY27)</div>
+      </div>
+      <div class="kpi jaecoo">
+        <div class="lbl">Vorteile Jaecoo 7</div>
+        <div class="val" id="kpiJaecooCount">0</div>
+        <div class="sub">1.5 TGDI PHEV Exclusive</div>
+      </div>
+      <div class="kpi">
+        <div class="lbl">Gleichstand</div>
+        <div class="val" id="kpiTieCount" style="color:#fde047;">0</div>
+        <div class="sub">Anhängelast, CarPlay &amp; 360°</div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Faktoren-Matrix mit Vorteil-Markierung</h2>
+      <div class="filters" id="filterChips">
+        <button class="chip active" data-cat="ALL">Alle</button>
+        <button class="chip" data-cat="ONLY_ADV">Nur Vorteile</button>
+        <button class="chip" data-cat="Maße & Platz">Maße &amp; Platz</button>
+        <button class="chip" data-cat="Infotainment">Infotainment</button>
+        <button class="chip" data-cat="Antrieb & Laden">Antrieb &amp; Laden</button>
+        <button class="chip" data-cat="Finanzen & Kauf">Finanzen &amp; Kauf</button>
+      </div>
+
+      <!-- iPhone / Mobile Cards -->
+      <div class="factor-cards" id="cardsBody"></div>
+
+      <!-- Desktop Table -->
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:21%;">Faktor</th>
+              <th style="width:25%;">Leapmotor C10 Design REEV (MY27)</th>
+              <th style="width:25%;">Jaecoo 7 1.5 TGDI PHEV Exclusive</th>
+              <th style="width:13%;">Vorteil</th>
+              <th style="width:16%;">Begründung</th>
+            </tr>
+          </thead>
+          <tbody id="matrixBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const FACTORS = [
+      { cat: 'Maße & Platz', name: 'Länge × Breite × Höhe', leap: '4.739 × 1.900 × 1.680 mm', jaecoo: '4.500 × 1.865 × 1.670 mm', win: 'leap', reason: 'Mehr Innenraum-Länge (Jaecoo kompakter)' },
+      { cat: 'Maße & Platz', name: 'Radstand', leap: '2.825 mm', jaecoo: '2.672 mm', win: 'leap', reason: '+153 mm für Beinfreiheit hinten' },
+      { cat: 'Maße & Platz', name: 'Kofferraum (normal)', leap: 'ca. 435–500 l', jaecoo: 'ca. 340 l', win: 'leap', reason: 'Deutlich größeres Standardvolumen' },
+      { cat: 'Maße & Platz', name: 'Kofferraum (umgeklappt)', leap: 'bis ca. 1.600 l', jaecoo: 'ca. 1.265 l', win: 'leap', reason: 'Größere Maximalkapazität' },
+      { cat: 'Maße & Platz', name: 'Bodenfreiheit', leap: 'ca. 180 mm', jaecoo: 'ca. 200 mm', win: 'jaecoo', reason: '+20 mm für Feldwege/Bordsteine' },
+      { cat: 'Maße & Platz', name: 'Gebremste Anhängelast', leap: '1.500 kg', jaecoo: '1.500 kg', win: 'tie', reason: 'Identischer Wert' },
+      { cat: 'Maße & Platz', name: 'Dach & Sitze', leap: 'Panorama + Rollo; Sitze flach', jaecoo: 'Glas-Schiebedach; hohe Ladekante', win: 'leap', reason: 'Sonnenschutz & Liege-/Ladeflexibilität' },
+
+      { cat: 'Infotainment', name: 'Zentraldisplay', leap: '14,6" Touchscreen', jaecoo: '14,8" Touchscreen', win: 'jaecoo', reason: 'Minimal größerer Screen' },
+      { cat: 'Infotainment', name: 'Kombiinstrument / HUD', leap: 'Digitales Fahrerdisplay', jaecoo: '10,25" Display + HUD', win: 'jaecoo', reason: 'Head-up-Display im Blickfeld' },
+      { cat: 'Infotainment', name: 'CarPlay & Android Auto', leap: 'Kabellos ab Werk (MY27)', jaecoo: 'Kabellos ab Werk', win: 'tie', reason: 'Beide kabellos (MY27 vorausgesetzt)' },
+      { cat: 'Infotainment', name: 'Audio & Laden', leap: '12 LS; kabelloses Laden', jaecoo: 'Sony-Audio (8 LS); induktiv', win: 'leap', reason: 'Mehr Lautsprecher; beide kabellos' },
+      { cat: 'Infotainment', name: 'Kameras / Assistenz', leap: '360° inkl. Dashcam-Fokus', jaecoo: '360°-Kamera & Assistenzpaket', win: 'tie', reason: 'Auf Augenhöhe' },
+
+      { cat: 'Antrieb & Laden', name: 'Antriebskonzept', leap: 'REEV (Range Extender)', jaecoo: 'PHEV (Plug-in-Hybrid)', win: 'leap', reason: 'E-Fahrgefühl ohne Schaltstufen' },
+      { cat: 'Antrieb & Laden', name: 'Batterie & E-Reichweite', leap: '28,4 kWh · ca. 124 km WLTP', jaecoo: 'Kompaktere PHEV-Batterie', win: 'leap', reason: 'Größerer E-Alltagsradius' },
+      { cat: 'Antrieb & Laden', name: 'Ladeleistung (AC / DC)', leap: '11 kW AC / 65 kW DC', jaecoo: 'Fokus auf AC / kurze Pausen', win: 'leap', reason: 'Schnelleres Nachladen unterwegs' },
+
+      { cat: 'Finanzen & Kauf', name: 'Angebotspreis', leap: '39.329,70 € (+ 1.290 € ÜF)', jaecoo: '38.990,00 € (Barpreis)', win: 'jaecoo', reason: '1.629,70 € niedrigerer Gesamtpreis' },
+      { cat: 'Finanzen & Kauf', name: 'Finanzierung & Zinshebel', leap: '0,0 % bis 60 Mon.', jaecoo: 'Barzahlung (Rate 0 €)', win: 'leap', reason: 'Zinsertrag auf Kapital möglich' },
+      { cat: 'Finanzen & Kauf', name: 'Wiederverkauf / MY', leap: 'Frisches MY27 mit CarPlay', jaecoo: 'Solider Bar-Einstieg', win: 'leap', reason: 'Höhere Attraktivität durch MY27' }
+    ];
+
+    let activeCat = 'ALL';
+
+    function updateCounts() {
+      const leapWins = FACTORS.filter(f => f.win === 'leap').length;
+      const jaecooWins = FACTORS.filter(f => f.win === 'jaecoo').length;
+      const ties = FACTORS.filter(f => f.win === 'tie').length;
+
+      document.getElementById('kpiLeapCount').textContent = leapWins + '×';
+      document.getElementById('kpiJaecooCount').textContent = jaecooWins + '×';
+      document.getElementById('kpiTieCount').textContent = ties + '×';
+
+      const winEl = document.getElementById('kpiWinner');
+      const reasonEl = document.getElementById('kpiWinnerReason');
+      if (leapWins > jaecooWins) {
+        winEl.textContent = 'Leapmotor C10';
+        winEl.style.color = '#5eead4';
+        reasonEl.textContent = '+' + (leapWins - jaecooWins) + ' Faktoren Vorsprung';
+      } else if (jaecooWins > leapWins) {
+        winEl.textContent = 'Jaecoo 7 PHEV';
+        winEl.style.color = '#7dd3fc';
+        reasonEl.textContent = '+' + (jaecooWins - leapWins) + ' Faktoren Vorsprung';
+      } else {
+        winEl.textContent = 'Gleichstand';
+        winEl.style.color = '#fde047';
+        reasonEl.textContent = 'Gleiche Anzahl Vorteile';
+      }
+    }
+
+    function renderViews() {
+      const tbody = document.getElementById('matrixBody');
+      const cards = document.getElementById('cardsBody');
+      const rows = FACTORS.filter(f => {
+        if (activeCat === 'ALL') return true;
+        if (activeCat === 'ONLY_ADV') return f.win !== 'tie';
+        return f.cat === activeCat;
+      });
+
+      let currentCat = '';
+      let tableHtml = '';
+      let cardsHtml = '';
+
+      rows.forEach(f => {
+        if (f.cat !== currentCat) {
+          currentCat = f.cat;
+          tableHtml += `<tr class="cat-row"><td colspan="5">${currentCat}</td></tr>`;
+          cardsHtml += `<div class="cat-heading">${currentCat}</div>`;
+        }
+        const leapCls = f.win === 'leap' ? 'win-leap' : '';
+        const jaecooCls = f.win === 'jaecoo' ? 'win-jaecoo' : '';
+        const pill = f.win === 'leap'
+          ? '<span class="pill leap">Leapmotor</span>'
+          : f.win === 'jaecoo'
+            ? '<span class="pill jaecoo">Jaecoo 7</span>'
+            : '<span class="pill tie">Gleichstand</span>';
+
+        tableHtml += `
+          <tr>
+            <td><strong>${f.name}</strong></td>
+            <td class="${leapCls}">${f.leap}</td>
+            <td class="${jaecooCls}">${f.jaecoo}</td>
+            <td>${pill}</td>
+            <td style="color:var(--muted);">${f.reason}</td>
+          </tr>
+        `;
+        cardsHtml += `
+          <div class="f-card">
+            <div class="f-top">
+              <div class="f-title">${f.name}</div>
+              ${pill}
+            </div>
+            <div class="f-cols">
+              <div class="f-box ${leapCls}">
+                <div class="brand">Leapmotor C10</div>
+                <div>${f.leap}</div>
+              </div>
+              <div class="f-box ${jaecooCls}">
+                <div class="brand">Jaecoo 7</div>
+                <div>${f.jaecoo}</div>
+              </div>
+            </div>
+            <div class="f-reason">${f.reason}</div>
+          </div>
+        `;
+      });
+      tbody.innerHTML = tableHtml;
+      cards.innerHTML = cardsHtml;
+    }
+
+    document.getElementById('filterChips').addEventListener('click', (e) => {
+      const chip = e.target.closest('.chip');
+      if (!chip) return;
+      document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+      chip.classList.add('active');
+      activeCat = chip.dataset.cat;
+      renderViews();
+    });
+
+    document.getElementById('exportCsvBtn').addEventListener('click', () => {
+      const header = ['Kategorie', 'Faktor', 'Leapmotor_C10_MY27', 'Jaecoo_7_PHEV_Exclusive', 'Vorteil', 'Begruendung'];
+      const lines = [header.join(';')];
+      FACTORS.forEach(f => {
+        const winLabel = f.win === 'leap' ? 'Leapmotor C10' : f.win === 'jaecoo' ? 'Jaecoo 7' : 'Gleichstand';
+        lines.push([f.cat, f.name, f.leap, f.jaecoo, winLabel, f.reason].map(v => `"${String(v).replace(/"/g, '""')}"`).join(';'));
+      });
+      const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'gesamtvergleich_leapmotor_c10_vs_jaecoo_7.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    updateCounts();
+    renderViews();
+  </script>
+</body>
+</html>
